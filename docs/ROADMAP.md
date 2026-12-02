@@ -1,0 +1,19 @@
+# Roadmap — UNARROW: THE LAST MOVE
+
+- **Phase 0**: Repository audit and project bootstrap (Current)
+- **Phase 1**: Design system and visual foundation
+- **Phase 2**: Deterministic game engine
+- **Phase 3**: Level schema and validator
+- **Phase 4**: Puzzle renderer (Skia)
+- **Phase 5**: Touch and gesture interaction
+- **Phase 6**: Game feel and animations
+- **Phase 7**: Audio and haptics
+- **Phase 8**: Persistence and progression
+- **Phase 9**: Screens and navigation
+- **Phase 10**: MVP level pack (20–50 validated levels)
+- **Phase 11**: Polish, accessibility, and performance
+- **Phase 12**: Privacy-first analytics and crash observability
+- **Phase 13**: Android release preparation
+- **Phase 14**: Content expansion tooling
+- **Phase 15**: Optional monetization architecture
+- **Phase 16**: QA and release candidate
