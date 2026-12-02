@@ -5,8 +5,8 @@
 - **Phase 2**: Deterministic game engine (Completed)
 - **Phase 3**: Level schema and validator (Completed)
 - **Phase 4**: Puzzle renderer (Completed)
-- **Phase 5**: Touch and gesture interaction (Next)
-- **Phase 6**: Game feel and animations
+- **Phase 5**: Touch and gesture interaction (Completed)
+- **Phase 6**: Game feel and animations (Next)
 - **Phase 7**: Audio and haptics
 - **Phase 8**: Persistence and progression
 - **Phase 9**: Screens and navigation

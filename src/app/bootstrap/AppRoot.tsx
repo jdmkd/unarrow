@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { APP_IDENTITY } from '@/constants/appIdentity';
 import {
   Button,
   GameText,
@@ -11,21 +10,51 @@ import {
   ThemeProvider,
   useTheme,
 } from '@/design-system';
-import { levelToGameState, parseLevel } from '@/game/core';
+import { calculateScore, parseLevel, type LevelDefinition } from '@/game/core';
 import { PuzzleBoard } from '@/game/rendering';
-import sampleLevelJson from '../../../content/levels/world-01/level-04.json';
+import { useGameSession } from '@/game/simulation';
+import level01Json from '../../../content/levels/world-01/level-01.json';
+import level02Json from '../../../content/levels/world-01/level-02.json';
+import level03Json from '../../../content/levels/world-01/level-03.json';
+import level04Json from '../../../content/levels/world-01/level-04.json';
+import level05Json from '../../../content/levels/world-01/level-05.json';
 
-function RendererPreview() {
+function loadValidatedLevels(): LevelDefinition[] {
+  const rawList: unknown[] = [level01Json, level02Json, level03Json, level04Json, level05Json];
+  return rawList.map((raw, index) => {
+    const parsed = parseLevel(raw);
+    if (!parsed.ok) {
+      throw new Error(`Bundled test level ${index + 1} failed schema validation`);
+    }
+    return parsed.level;
+  });
+}
+
+const VALIDATED_LEVELS = loadValidatedLevels();
+
+function PlayableBoardPreview() {
   const { theme, setPreference } = useTheme();
   const nextMode = theme.mode === 'light' ? 'dark' : 'light';
 
-  const initialState = useMemo(() => {
-    const parsed = parseLevel(sampleLevelJson);
-    if (!parsed.ok) {
-      throw new Error('Sample level failed schema validation');
-    }
-    return levelToGameState(parsed.level);
-  }, []);
+  const levels = VALIDATED_LEVELS;
+  const [levelIndex, setLevelIndex] = useState(0);
+  const currentLevel = levels[levelIndex]!;
+
+  const { session, tapArrow, requestHint, restart, loadLevel } = useGameSession(currentLevel);
+  const { gameState, isLocked, rejectedArrowId, hintArrowId } = session;
+
+  const isWon = gameState.status === 'won';
+  const isStuck = gameState.status === 'stuck';
+  const hasNext = levelIndex < levels.length - 1;
+
+  const scoreInfo = isWon ? calculateScore(gameState) : null;
+
+  const handleSelectLevel = (nextIndex: number) => {
+    const target = levels[nextIndex];
+    if (!target) return;
+    setLevelIndex(nextIndex);
+    loadLevel(target);
+  };
 
   return (
     <Screen
@@ -35,63 +64,104 @@ function RendererPreview() {
           <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
             <View style={styles.pillInner}>
               <GameText variant="caption" tone="secondary">
-                CHAPTER 01
-              </GameText>
-              <GameText variant="mono" tone="muted">
-                •
+                LEVEL
               </GameText>
               <GameText variant="mono" tone="primary">
-                04
+                {String(levelIndex + 1).padStart(2, '0')}/{String(levels.length).padStart(2, '0')}
               </GameText>
             </View>
           </Surface>
+
+          <View style={styles.movesBadge}>
+            <GameText variant="caption" tone="muted">
+              MOVES{' '}
+            </GameText>
+            <GameText variant="mono" tone="primary">
+              {String(gameState.moveCount).padStart(2, '0')}
+            </GameText>
+          </View>
+
           <View style={[styles.headerActions, { gap: theme.spacing.xs }]}>
             <IconButton
               icon={theme.mode === 'light' ? 'moon' : 'sun'}
               accessibilityLabel={`Switch to ${nextMode} theme`}
               onPress={() => setPreference(nextMode)}
             />
-            <IconButton icon="settings" accessibilityLabel="Settings" onPress={() => undefined} />
           </View>
         </View>
       }
       footer={
         <View style={[styles.footerStack, { gap: theme.spacing.sm }]}>
-          <Button
-            label="Play"
-            icon="play"
-            variant="primary"
-            size="lg"
-            fullWidth
-            onPress={() => undefined}
-          />
+          {isWon ? (
+            <Button
+              label={hasNext ? 'Next Level' : 'Play Again'}
+              icon={hasNext ? 'arrow-right' : 'restart'}
+              variant="primary"
+              size="lg"
+              fullWidth
+              onPress={() => (hasNext ? handleSelectLevel(levelIndex + 1) : restart())}
+            />
+          ) : null}
+
           <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
+            <IconButton
+              icon="back"
+              accessibilityLabel="Previous level"
+              disabled={levelIndex === 0}
+              onPress={() => handleSelectLevel(levelIndex - 1)}
+            />
             <View style={styles.footerSecondary}>
-              <Button label="Levels" variant="secondary" fullWidth onPress={() => undefined} />
+              <Button
+                label="Restart"
+                icon="restart"
+                variant="secondary"
+                fullWidth
+                onPress={restart}
+              />
             </View>
-            <IconButton icon="hint" accessibilityLabel="Hint" onPress={() => undefined} />
-            <IconButton icon="restart" accessibilityLabel="Restart" onPress={() => undefined} />
+            <IconButton
+              icon="hint"
+              accessibilityLabel="Hint"
+              disabled={isWon || isStuck}
+              onPress={requestHint}
+            />
+            <IconButton
+              icon="arrow-right"
+              accessibilityLabel="Next level"
+              disabled={!hasNext}
+              onPress={() => handleSelectLevel(levelIndex + 1)}
+            />
           </View>
         </View>
       }
     >
       <View style={styles.centerContent}>
         <View style={styles.titleBlock}>
-          <GameText variant="display" align="center">
-            {APP_IDENTITY.brandName}
+          <GameText variant="h2" align="center">
+            {currentLevel.metadata?.title ?? currentLevel.id}
           </GameText>
           <GameText
             variant="caption"
-            tone="muted"
+            tone={isWon ? 'success' : isStuck ? 'danger' : 'muted'}
             align="center"
-            style={[styles.subtitle, { marginTop: theme.spacing.xxs }]}
+            style={{ marginTop: theme.spacing.xxs }}
           >
-            {APP_IDENTITY.subtitle.toUpperCase()}
+            {isWon && scoreInfo
+              ? `CLEARED • ${scoreInfo.stars}★ • ${scoreInfo.score} PTS`
+              : isStuck
+                ? 'NO VALID MOVES — TAP RESTART'
+                : 'TAP AN ARROW WITH A CLEAR PATH'}
           </GameText>
         </View>
 
         <View style={[styles.boardWrap, { marginTop: theme.spacing.lg }]}>
-          <PuzzleBoard state={initialState} highlightedArrowId="a1" />
+          <PuzzleBoard
+            state={gameState}
+            highlightedArrowId={hintArrowId}
+            rejectedArrowId={rejectedArrowId}
+            disabled={isLocked || isWon}
+            onArrowTap={tapArrow}
+          />
         </View>
       </View>
     </Screen>
@@ -105,7 +175,7 @@ export function AppRoot() {
   return (
     <SafeAreaProvider>
       <ThemeProvider initialPreference="light">
-        <RendererPreview />
+        <PlayableBoardPreview />
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -127,6 +197,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     gap: 6,
   },
+  movesBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   centerContent: {
     width: '100%',
     alignItems: 'center',
@@ -134,9 +208,6 @@ const styles = StyleSheet.create({
   },
   titleBlock: {
     alignItems: 'center',
-  },
-  subtitle: {
-    letterSpacing: 3,
   },
   boardWrap: {
     width: '100%',

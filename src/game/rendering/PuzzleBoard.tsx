@@ -1,15 +1,28 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from 'react-native';
 import Svg, { G, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@/design-system';
 import type { Direction, GameState } from '@/game/core';
+import { hitTestArrow } from '@/game/input/hitTest';
 import { computeBoardLayout, type ArrowRenderItem, type BoardRenderModel } from './boardLayout';
 
 export interface PuzzleBoardProps {
   readonly state: Pick<GameState, 'board' | 'arrows'>;
   readonly highlightedArrowId?: string | null;
+  readonly rejectedArrowId?: string | null;
+  readonly disabled?: boolean;
   readonly maxBoardHeight?: number;
+  readonly onArrowTap?: (arrowId: string) => void;
 }
+
+type ArrowVisualState = 'normal' | 'highlighted' | 'rejected';
 
 function directionAngle(direction: Direction): number {
   switch (direction) {
@@ -26,21 +39,39 @@ function directionAngle(direction: Direction): number {
 
 function ArrowTile({
   arrow,
-  isHighlighted,
+  visualState,
 }: {
   readonly arrow: ArrowRenderItem;
-  readonly isHighlighted: boolean;
+  readonly visualState: ArrowVisualState;
 }) {
   const { theme } = useTheme();
   const radius = Math.max(6, Math.round(arrow.cellSize * 0.16));
   const lipOffset = 3;
 
-  const fill = isHighlighted ? theme.colors.accentPrimary : theme.colors.surfaceCard;
-  const stroke = isHighlighted ? theme.colors.accentPrimaryLip : theme.colors.borderStrong;
-  const lipFill = isHighlighted ? theme.colors.accentPrimaryLip : theme.colors.borderStrong;
-  const glyphColor = isHighlighted ? theme.colors.textOnAccent : theme.colors.textPrimary;
+  const fill =
+    visualState === 'rejected'
+      ? theme.colors.danger
+      : visualState === 'highlighted'
+        ? theme.colors.accentPrimary
+        : theme.colors.surfaceCard;
 
-  // Vector arrow glyph centered at (0, 0) pointing right, rotated by directionAngle
+  const stroke =
+    visualState === 'rejected'
+      ? theme.colors.dangerLip
+      : visualState === 'highlighted'
+        ? theme.colors.accentPrimaryLip
+        : theme.colors.borderStrong;
+
+  const lipFill =
+    visualState === 'rejected'
+      ? theme.colors.dangerLip
+      : visualState === 'highlighted'
+        ? theme.colors.accentPrimaryLip
+        : theme.colors.borderStrong;
+
+  const glyphColor =
+    visualState === 'normal' ? theme.colors.textPrimary : theme.colors.textOnAccent;
+
   const glyphHalf = arrow.cellSize * 0.24;
   const headSize = arrow.cellSize * 0.16;
   const strokeWidth = Math.max(2.2, arrow.cellSize * 0.065);
@@ -50,7 +81,6 @@ function ArrowTile({
 
   return (
     <G>
-      {/* Tactile bottom lip */}
       <Rect
         x={arrow.x}
         y={arrow.y + lipOffset}
@@ -59,7 +89,6 @@ function ArrowTile({
         rx={radius}
         fill={lipFill}
       />
-      {/* Main tile body */}
       <Rect
         x={arrow.x}
         y={arrow.y}
@@ -70,7 +99,6 @@ function ArrowTile({
         stroke={stroke}
         strokeWidth={1.25}
       />
-      {/* Crisp vector arrow glyph */}
       <G transform={`translate(${arrow.headCenterX}, ${arrow.headCenterY}) rotate(${angle})`}>
         <Path
           d={arrowPath}
@@ -86,13 +114,16 @@ function ArrowTile({
 }
 
 /**
- * Responsive, device-independent SVG puzzle board renderer.
- * Renders grid slots, wall blockers, and single/multi-cell arrows cleanly on Web and Expo Go.
+ * Interactive, responsive puzzle board renderer.
+ * Handles single-touch hit-testing, multi-touch filtering, and visual state projection.
  */
 export function PuzzleBoard({
   state,
   highlightedArrowId = null,
+  rejectedArrowId = null,
+  disabled = false,
   maxBoardHeight,
+  onArrowTap,
 }: PuzzleBoardProps) {
   const { theme } = useTheme();
   const windowDims = useWindowDimensions();
@@ -112,77 +143,105 @@ export function PuzzleBoard({
     [state, measuredWidth, targetHeight],
   );
 
+  const handlePress = (event: GestureResponderEvent) => {
+    if (disabled || !onArrowTap) {
+      return;
+    }
+
+    // Ignore multi-touch gestures to prevent ambiguous simultaneous taps.
+    if (event.nativeEvent.touches && event.nativeEvent.touches.length > 1) {
+      return;
+    }
+
+    const { locationX, locationY } = event.nativeEvent;
+    const hit = hitTestArrow(model, locationX, locationY);
+    if (hit) {
+      onArrowTap(hit.id);
+    }
+  };
+
   const trayRadius = theme.radii.lg;
   const cellRadius = Math.max(6, Math.round(model.cellSize * 0.16));
 
   return (
     <View style={styles.wrapper} onLayout={handleLayout}>
-      <Svg
-        width={model.pixelWidth}
-        height={model.pixelHeight}
-        viewBox={`0 0 ${model.pixelWidth} ${model.pixelHeight}`}
+      <Pressable
+        onPress={handlePress}
+        disabled={disabled}
+        accessibilityRole="none"
+        style={{ width: model.pixelWidth, height: model.pixelHeight }}
       >
-        {/* Recessed board tray */}
-        <Rect
-          x={0.5}
-          y={0.5}
-          width={model.pixelWidth - 1}
-          height={model.pixelHeight - 1}
-          rx={trayRadius}
-          fill={theme.colors.surfaceBoard}
-          stroke={theme.colors.borderSubtle}
-          strokeWidth={1}
-        />
+        <View pointerEvents="none">
+          <Svg
+            width={model.pixelWidth}
+            height={model.pixelHeight}
+            viewBox={`0 0 ${model.pixelWidth} ${model.pixelHeight}`}
+          >
+            <Rect
+              x={0.5}
+              y={0.5}
+              width={model.pixelWidth - 1}
+              height={model.pixelHeight - 1}
+              rx={trayRadius}
+              fill={theme.colors.surfaceBoard}
+              stroke={theme.colors.borderSubtle}
+              strokeWidth={1}
+            />
 
-        {/* Grid cell slots */}
-        {model.cells.map((cell) => (
-          <Rect
-            key={`cell-${cell.row}-${cell.col}`}
-            x={cell.x + 0.5}
-            y={cell.y + 0.5}
-            width={cell.size - 1}
-            height={cell.size - 1}
-            rx={cellRadius}
-            fill="none"
-            stroke={theme.colors.borderSubtle}
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-        ))}
-
-        {/* Wall blockers */}
-        {model.blockers.map((blocker) => {
-          const inset = Math.round(blocker.size * 0.24);
-          return (
-            <G key={blocker.id}>
+            {model.cells.map((cell) => (
               <Rect
-                x={blocker.x}
-                y={blocker.y}
-                width={blocker.size}
-                height={blocker.size}
+                key={`cell-${cell.row}-${cell.col}`}
+                x={cell.x + 0.5}
+                y={cell.y + 0.5}
+                width={cell.size - 1}
+                height={cell.size - 1}
                 rx={cellRadius}
-                fill={theme.colors.surfacePill}
-                stroke={theme.colors.borderStrong}
-                strokeWidth={1.25}
+                fill="none"
+                stroke={theme.colors.borderSubtle}
+                strokeWidth={1}
+                strokeDasharray="3 3"
               />
-              <Rect
-                x={blocker.x + inset}
-                y={blocker.y + inset}
-                width={blocker.size - inset * 2}
-                height={blocker.size - inset * 2}
-                rx={Math.max(3, Math.round(cellRadius * 0.45))}
-                fill={theme.colors.borderStrong}
-                opacity={0.45}
-              />
-            </G>
-          );
-        })}
+            ))}
 
-        {/* Active arrows */}
-        {model.arrows.map((arrow) => (
-          <ArrowTile key={arrow.id} arrow={arrow} isHighlighted={arrow.id === highlightedArrowId} />
-        ))}
-      </Svg>
+            {model.blockers.map((blocker) => {
+              const inset = Math.round(blocker.size * 0.24);
+              return (
+                <G key={blocker.id}>
+                  <Rect
+                    x={blocker.x}
+                    y={blocker.y}
+                    width={blocker.size}
+                    height={blocker.size}
+                    rx={cellRadius}
+                    fill={theme.colors.surfacePill}
+                    stroke={theme.colors.borderStrong}
+                    strokeWidth={1.25}
+                  />
+                  <Rect
+                    x={blocker.x + inset}
+                    y={blocker.y + inset}
+                    width={blocker.size - inset * 2}
+                    height={blocker.size - inset * 2}
+                    rx={Math.max(3, Math.round(cellRadius * 0.45))}
+                    fill={theme.colors.borderStrong}
+                    opacity={0.45}
+                  />
+                </G>
+              );
+            })}
+
+            {model.arrows.map((arrow) => {
+              const visualState: ArrowVisualState =
+                arrow.id === rejectedArrowId
+                  ? 'rejected'
+                  : arrow.id === highlightedArrowId
+                    ? 'highlighted'
+                    : 'normal';
+              return <ArrowTile key={arrow.id} arrow={arrow} visualState={visualState} />;
+            })}
+          </Svg>
+        </View>
+      </Pressable>
     </View>
   );
 }
