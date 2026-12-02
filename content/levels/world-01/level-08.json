@@ -1,0 +1,24 @@
+{
+  "id": "w1-l08",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 3,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": "a1", "row": 3, "col": 1, "direction": "down" },
+    { "id": "a2", "row": 1, "col": 1, "direction": "down" },
+    { "id": "a3", "row": 1, "col": 3, "direction": "left" },
+    { "id": "a4", "row": 2, "col": 3, "direction": "up" },
+    { "id": "a5", "row": 2, "col": 0, "direction": "right" },
+    { "id": "a6", "row": 0, "col": 0, "direction": "down" }
+  ],
+  "blockers": [
+    { "id": "w1", "row": 0, "col": 2, "kind": "wall" },
+    { "id": "w2", "row": 3, "col": 3, "kind": "wall" }
+  ],
+  "metadata": {
+    "title": "Gatehouse",
+    "parMoves": 6
+  }
+}

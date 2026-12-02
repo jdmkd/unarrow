@@ -1,0 +1,25 @@
+{
+  "id": "w1-l09",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 4,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    { "id": "a1", "row": 0, "col": 2, "direction": "up" },
+    { "id": "a2", "row": 2, "col": 2, "direction": "up" },
+    { "id": "a3", "row": 2, "col": 4, "direction": "left" },
+    { "id": "a4", "row": 4, "col": 4, "direction": "up" },
+    { "id": "a5", "row": 4, "col": 1, "direction": "right" },
+    { "id": "a6", "row": 1, "col": 1, "direction": "down" },
+    { "id": "a7", "row": 1, "col": 3, "direction": "left" }
+  ],
+  "blockers": [
+    { "id": "w1", "row": 0, "col": 0, "kind": "wall" },
+    { "id": "w2", "row": 4, "col": 0, "kind": "wall" }
+  ],
+  "metadata": {
+    "title": "Pinwheel",
+    "parMoves": 7
+  }
+}

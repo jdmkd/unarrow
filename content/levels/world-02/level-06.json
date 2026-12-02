@@ -1,0 +1,23 @@
+{
+  "id": "w2-l06",
+  "version": 1,
+  "worldId": "world-02",
+  "difficulty": 6,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    { "id": "a1", "row": 4, "col": 0, "direction": "left" },
+    { "id": "a2", "row": 4, "col": 3, "direction": "left", "length": 2 },
+    { "id": "a3", "row": 1, "col": 3, "direction": "down", "length": 2 },
+    { "id": "a4", "row": 1, "col": 1, "direction": "right" },
+    { "id": "a5", "row": 3, "col": 1, "direction": "up" },
+    { "id": "a6", "row": 3, "col": 4, "direction": "left" },
+    { "id": "a7", "row": 0, "col": 4, "direction": "down" },
+    { "id": "a8", "row": 0, "col": 0, "direction": "right" }
+  ],
+  "blockers": [{ "id": "w1", "row": 2, "col": 2, "kind": "wall" }],
+  "metadata": {
+    "title": "Counterflow",
+    "parMoves": 8
+  }
+}

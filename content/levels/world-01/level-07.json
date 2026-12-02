@@ -1,0 +1,19 @@
+{
+  "id": "w1-l07",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 3,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": "a1", "row": 1, "col": 3, "direction": "right", "length": 2 },
+    { "id": "a2", "row": 2, "col": 2, "direction": "up", "length": 2 },
+    { "id": "a3", "row": 3, "col": 0, "direction": "right" },
+    { "id": "a4", "row": 0, "col": 0, "direction": "down" },
+    { "id": "a5", "row": 0, "col": 2, "direction": "right" }
+  ],
+  "metadata": {
+    "title": "Twin Bridges",
+    "parMoves": 5
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "worlds": [
+    {
+      "id": "world-01",
+      "number": 1,
+      "title": "Foundations",
+      "subtitle": "Clear paths, chains, and stone corners",
+      "levelCount": 10
+    },
+    {
+      "id": "world-02",
+      "number": 2,
+      "title": "Intersections",
+      "subtitle": "Multi-cell spans and interlocking grids",
+      "levelCount": 10
+    }
+  ]
+}

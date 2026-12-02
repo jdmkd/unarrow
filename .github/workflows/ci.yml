@@ -36,5 +36,8 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Level content validation
+        run: npm run validate:levels
+
       - name: Security audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high

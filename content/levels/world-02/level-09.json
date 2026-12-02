@@ -1,0 +1,24 @@
+{
+  "id": "w2-l09",
+  "version": 1,
+  "worldId": "world-02",
+  "difficulty": 7,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    { "id": "a1", "row": 2, "col": 0, "direction": "left" },
+    { "id": "a2", "row": 2, "col": 3, "direction": "left", "length": 2 },
+    { "id": "a3", "row": 4, "col": 3, "direction": "up" },
+    { "id": "a4", "row": 4, "col": 0, "direction": "right" },
+    { "id": "a5", "row": 0, "col": 0, "direction": "up" },
+    { "id": "a6", "row": 0, "col": 3, "direction": "left", "length": 2 },
+    { "id": "a7", "row": 3, "col": 4, "direction": "up" },
+    { "id": "a8", "row": 3, "col": 1, "direction": "right" },
+    { "id": "a9", "row": 1, "col": 1, "direction": "down" }
+  ],
+  "blockers": [{ "id": "w1", "row": 1, "col": 2, "kind": "wall" }],
+  "metadata": {
+    "title": "Clockwork",
+    "parMoves": 9
+  }
+}

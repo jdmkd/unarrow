@@ -13,12 +13,12 @@ import { createDefaultSaveData } from '@/persistence';
 
 describe('level catalog and continue resolution', () => {
   it('exposes worlds and ordered levels with lookup helpers', () => {
-    expect(WORLDS.length).toBeGreaterThanOrEqual(1);
-    expect(ALL_LEVELS.length).toBe(5);
+    expect(WORLDS.length).toBe(2);
+    expect(ALL_LEVELS.length).toBe(20);
     expect(getLevelById('w1-l01')?.id).toBe('w1-l01');
-    expect(getNextLevel('w1-l01')?.id).toBe('w1-l02');
+    expect(getNextLevel('w1-l10')?.id).toBe('w2-l01');
     expect(getNextLevel(ORDERED_LEVEL_IDS[ORDERED_LEVEL_IDS.length - 1]!)).toBeUndefined();
-    expect(getWorldForLevel('w1-l03')?.id).toBe('world-01');
+    expect(getWorldForLevel('w2-l03')?.id).toBe('world-02');
   });
 
   it('selects the first uncompleted level for Continue', () => {

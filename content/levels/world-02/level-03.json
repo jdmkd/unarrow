@@ -1,0 +1,22 @@
+{
+  "id": "w2-l03",
+  "version": 1,
+  "worldId": "world-02",
+  "difficulty": 5,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    { "id": "a1", "row": 0, "col": 2, "direction": "right", "length": 3 },
+    { "id": "a2", "row": 3, "col": 1, "direction": "up", "length": 2 },
+    { "id": "a3", "row": 3, "col": 3, "direction": "left" },
+    { "id": "a4", "row": 1, "col": 3, "direction": "down" },
+    { "id": "a5", "row": 1, "col": 0, "direction": "right" },
+    { "id": "a6", "row": 4, "col": 0, "direction": "up" },
+    { "id": "a7", "row": 4, "col": 4, "direction": "left" }
+  ],
+  "blockers": [{ "id": "w1", "row": 2, "col": 2, "kind": "wall" }],
+  "metadata": {
+    "title": "Long Beam",
+    "parMoves": 7
+  }
+}
