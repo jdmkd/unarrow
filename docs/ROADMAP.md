@@ -4,8 +4,8 @@
 - **Phase 1**: Design system and visual foundation (Completed)
 - **Phase 2**: Deterministic game engine (Completed)
 - **Phase 3**: Level schema and validator (Completed)
-- **Phase 4**: Puzzle renderer (Skia) (Next)
-- **Phase 5**: Touch and gesture interaction
+- **Phase 4**: Puzzle renderer (Completed)
+- **Phase 5**: Touch and gesture interaction (Next)
 - **Phase 6**: Game feel and animations
 - **Phase 7**: Audio and haptics
 - **Phase 8**: Persistence and progression

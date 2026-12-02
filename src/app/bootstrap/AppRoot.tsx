@@ -1,38 +1,31 @@
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { APP_IDENTITY } from '@/constants/appIdentity';
 import {
   Button,
-  GameIcon,
   GameText,
   IconButton,
   Screen,
   Surface,
   ThemeProvider,
   useTheme,
-  type GameIconName,
 } from '@/design-system';
+import { levelToGameState, parseLevel } from '@/game/core';
+import { PuzzleBoard } from '@/game/rendering';
+import sampleLevelJson from '../../../content/levels/world-01/level-04.json';
 
-type PreviewTile = {
-  icon: GameIconName | null;
-  accent?: boolean;
-};
-
-const PREVIEW_GRID: PreviewTile[] = [
-  { icon: 'arrow-right' },
-  { icon: 'arrow-down' },
-  { icon: null },
-  { icon: null },
-  { icon: 'arrow-right', accent: true },
-  { icon: 'arrow-up' },
-  { icon: 'arrow-up' },
-  { icon: 'arrow-left' },
-  { icon: null },
-];
-
-function GameVisualPreview() {
+function RendererPreview() {
   const { theme, setPreference } = useTheme();
   const nextMode = theme.mode === 'light' ? 'dark' : 'light';
+
+  const initialState = useMemo(() => {
+    const parsed = parseLevel(sampleLevelJson);
+    if (!parsed.ok) {
+      throw new Error('Sample level failed schema validation');
+    }
+    return levelToGameState(parsed.level);
+  }, []);
 
   return (
     <Screen
@@ -48,7 +41,7 @@ function GameVisualPreview() {
                 •
               </GameText>
               <GameText variant="mono" tone="primary">
-                01
+                04
               </GameText>
             </View>
           </Surface>
@@ -97,47 +90,9 @@ function GameVisualPreview() {
           </GameText>
         </View>
 
-        <Surface
-          variant="board"
-          padding="md"
-          radius="lg"
-          style={[styles.boardTray, { marginTop: theme.spacing.xl }]}
-        >
-          <View style={[styles.grid, { gap: theme.spacing.xs }]}>
-            {PREVIEW_GRID.map((tile, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.tile,
-                  {
-                    borderRadius: theme.radii.sm,
-                    backgroundColor: tile.accent
-                      ? theme.colors.accentPrimary
-                      : tile.icon
-                        ? theme.colors.surfaceCard
-                        : 'transparent',
-                    borderColor: tile.accent
-                      ? theme.colors.accentPrimaryLip
-                      : tile.icon
-                        ? theme.colors.borderStrong
-                        : theme.colors.borderSubtle,
-                    borderWidth: tile.icon ? 1 : 1,
-                    borderBottomWidth: tile.icon ? 3 : 1,
-                    borderStyle: tile.icon ? 'solid' : 'dashed',
-                  },
-                ]}
-              >
-                {tile.icon ? (
-                  <GameIcon
-                    name={tile.icon}
-                    size={24}
-                    color={tile.accent ? theme.colors.textOnAccent : theme.colors.textPrimary}
-                  />
-                ) : null}
-              </View>
-            ))}
-          </View>
-        </Surface>
+        <View style={[styles.boardWrap, { marginTop: theme.spacing.lg }]}>
+          <PuzzleBoard state={initialState} highlightedArrowId="a1" />
+        </View>
       </View>
     </Screen>
   );
@@ -150,7 +105,7 @@ export function AppRoot() {
   return (
     <SafeAreaProvider>
       <ThemeProvider initialPreference="light">
-        <GameVisualPreview />
+        <RendererPreview />
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -173,6 +128,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   centerContent: {
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -182,21 +138,9 @@ const styles = StyleSheet.create({
   subtitle: {
     letterSpacing: 3,
   },
-  boardTray: {
-    width: 248,
+  boardWrap: {
+    width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    width: 212,
-  },
-  tile: {
-    width: 65,
-    height: 65,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   footerStack: {
     width: '100%',

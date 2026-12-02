@@ -27,3 +27,10 @@
 - **Reason**: Fast execution, native TypeScript support, and clean isolation from React Native runtime overhead when testing the platform-independent game engine.
 - **Alternatives**: `jest` / `jest-expo`.
 - **Tradeoff**: Component/UI tests added in later phases may introduce `jest-expo` or React Native Testing Library alongside Vitest if needed.
+
+## ADR-005: Decoupled Board Layout + `react-native-svg` for Phase 4 Renderer
+
+- **Decision**: Isolate all board geometry, responsive cell sizing, and coordinate projection in pure TypeScript (`src/game/rendering/boardLayout.ts`), and render crisp vector tiles/arrows using `react-native-svg` (`PuzzleBoard.tsx`).
+- **Reason**: `react-native-svg` is pre-bundled in Expo Go and works natively on Web without CanvasKit WASM loading or custom native builds, preserving fast Web + physical Android iteration while keeping the renderer cleanly swappable with `@shopify/react-native-skia` in a future Development Build if higher-complexity canvas effects are needed.
+- **Alternatives**: `@shopify/react-native-skia` immediately; nested `View` borders.
+- **Tradeoff**: Very high-particle-count effects would favor Skia in a Development Build, but minimalist tile/arrow boards render crisply at 60fps in SVG.
