@@ -1,8 +1,8 @@
 # Roadmap — UNARROW: THE LAST MOVE
 
-- **Phase 0**: Repository audit and project bootstrap (Current)
-- **Phase 1**: Design system and visual foundation
-- **Phase 2**: Deterministic game engine
+- **Phase 0**: Repository audit and project bootstrap (Completed)
+- **Phase 1**: Design system and visual foundation (Completed)
+- **Phase 2**: Deterministic game engine (Next)
 - **Phase 3**: Level schema and validator
 - **Phase 4**: Puzzle renderer (Skia)
 - **Phase 5**: Touch and gesture interaction
