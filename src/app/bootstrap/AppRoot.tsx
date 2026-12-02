@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FeedbackProvider, useFeedback } from '@/audio';
@@ -12,6 +12,7 @@ import {
   useTheme,
 } from '@/design-system';
 import { calculateScore, parseLevel, type LevelDefinition } from '@/game/core';
+import { ProgressionProvider, useProgression } from '@/game/progression';
 import { PuzzleBoard } from '@/game/rendering';
 import { useGameSession } from '@/game/simulation';
 import level01Json from '../../../content/levels/world-01/level-01.json';
@@ -35,7 +36,10 @@ const VALIDATED_LEVELS = loadValidatedLevels();
 
 function PlayableBoardPreview() {
   const { theme, setPreference } = useTheme();
-  const { audioMuted, setAudioMuted, playSound, handleEngineEvents } = useFeedback();
+  const { audioMuted, setAudioMuted, setHapticsEnabled, playSound, handleEngineEvents } =
+    useFeedback();
+  const { isLoaded, save, totalStars, playerLevel, completeLevel, updateSettings } =
+    useProgression();
   const nextMode = theme.mode === 'light' ? 'dark' : 'light';
 
   const levels = VALIDATED_LEVELS;
@@ -45,15 +49,45 @@ function PlayableBoardPreview() {
   const { session, tapArrow, requestHint, restart, loadLevel } = useGameSession(currentLevel);
   const { gameState, isLocked, rejectedArrowId, hintArrowId, lastEvents } = session;
 
+  const syncedSettingsRef = useRef(false);
   useEffect(() => {
-    if (lastEvents.length > 0) {
-      handleEngineEvents(lastEvents);
+    if (!isLoaded || syncedSettingsRef.current) return;
+    syncedSettingsRef.current = true;
+    setPreference(save.settings.themePreference);
+    setAudioMuted(save.settings.audioMuted);
+    setHapticsEnabled(save.settings.hapticsEnabled);
+  }, [isLoaded, save.settings, setPreference, setAudioMuted, setHapticsEnabled]);
+
+  useEffect(() => {
+    if (lastEvents.length === 0) return;
+    handleEngineEvents(lastEvents);
+
+    const solvedEvent = lastEvents.find((e) => e.type === 'LEVEL_SOLVED');
+    if (solvedEvent && solvedEvent.type === 'LEVEL_SOLVED') {
+      const nextLevel = levels[levelIndex + 1];
+      completeLevel({
+        levelId: currentLevel.id,
+        stars: solvedEvent.stars as 1 | 2 | 3,
+        moveCount: solvedEvent.moveCount,
+        score: solvedEvent.score,
+        hintsUsed: gameState.hintsUsed,
+        nextLevelId: nextLevel?.id,
+      });
     }
-  }, [lastEvents, handleEngineEvents]);
+  }, [
+    lastEvents,
+    handleEngineEvents,
+    completeLevel,
+    currentLevel.id,
+    gameState.hintsUsed,
+    levelIndex,
+    levels,
+  ]);
 
   const isWon = gameState.status === 'won';
   const isStuck = gameState.status === 'stuck';
   const hasNext = levelIndex < levels.length - 1;
+  const savedRecord = save.levelProgress[currentLevel.id];
 
   const scoreInfo = isWon ? calculateScore(gameState) : null;
 
@@ -73,10 +107,14 @@ function PlayableBoardPreview() {
           <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
             <View style={styles.pillInner}>
               <GameText variant="caption" tone="secondary">
-                LEVEL
+                LV {String(levelIndex + 1).padStart(2, '0')}/
+                {String(levels.length).padStart(2, '0')}
+              </GameText>
+              <GameText variant="mono" tone="muted">
+                •
               </GameText>
               <GameText variant="mono" tone="primary">
-                {String(levelIndex + 1).padStart(2, '0')}/{String(levels.length).padStart(2, '0')}
+                {totalStars}★
               </GameText>
             </View>
           </Surface>
@@ -94,7 +132,11 @@ function PlayableBoardPreview() {
             <IconButton
               icon={audioMuted ? 'volume-mute' : 'volume-high'}
               accessibilityLabel={audioMuted ? 'Unmute sound' : 'Mute sound'}
-              onPress={() => setAudioMuted(!audioMuted)}
+              onPress={() => {
+                const nextMuted = !audioMuted;
+                setAudioMuted(nextMuted);
+                updateSettings({ audioMuted: nextMuted });
+              }}
             />
             <IconButton
               icon={theme.mode === 'light' ? 'moon' : 'sun'}
@@ -102,6 +144,7 @@ function PlayableBoardPreview() {
               onPress={() => {
                 playSound('button');
                 setPreference(nextMode);
+                updateSettings({ themePreference: nextMode });
               }}
             />
           </View>
@@ -177,7 +220,9 @@ function PlayableBoardPreview() {
               ? `CLEARED • ${scoreInfo.stars}★ • ${scoreInfo.score} PTS`
               : isStuck
                 ? 'NO VALID MOVES — TAP RESTART'
-                : 'TAP AN ARROW WITH A CLEAR PATH'}
+                : savedRecord?.completed
+                  ? `BEST ${savedRecord.bestStars}★ • RANK ${playerLevel.level} (${save.stats.xp} XP)`
+                  : `RANK ${playerLevel.level} • ${save.stats.xp} XP`}
           </GameText>
         </View>
 
@@ -204,11 +249,13 @@ function PlayableBoardPreview() {
 export function AppRoot() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider initialPreference="light">
-        <FeedbackProvider>
-          <PlayableBoardPreview />
-        </FeedbackProvider>
-      </ThemeProvider>
+      <ProgressionProvider>
+        <ThemeProvider initialPreference="light">
+          <FeedbackProvider>
+            <PlayableBoardPreview />
+          </FeedbackProvider>
+        </ThemeProvider>
+      </ProgressionProvider>
     </SafeAreaProvider>
   );
 }

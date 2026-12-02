@@ -8,8 +8,8 @@
 - **Phase 5**: Touch and gesture interaction (Completed)
 - **Phase 6**: Game feel and animations (Completed)
 - **Phase 7**: Audio and haptics (Completed)
-- **Phase 8**: Persistence and progression (Next)
-- **Phase 9**: Screens and navigation
+- **Phase 8**: Persistence and progression (Completed)
+- **Phase 9**: Screens and navigation (Next)
 - **Phase 10**: MVP level pack (20–50 validated levels)
 - **Phase 11**: Polish, accessibility, and performance
 - **Phase 12**: Privacy-first analytics and crash observability
