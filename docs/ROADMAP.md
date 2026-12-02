@@ -9,8 +9,8 @@
 - **Phase 6**: Game feel and animations (Completed)
 - **Phase 7**: Audio and haptics (Completed)
 - **Phase 8**: Persistence and progression (Completed)
-- **Phase 9**: Screens and navigation (Next)
-- **Phase 10**: MVP level pack (20–50 validated levels)
+- **Phase 9**: Screens and navigation (Completed)
+- **Phase 10**: MVP level pack (20–50 validated levels) (Next)
 - **Phase 11**: Polish, accessibility, and performance
 - **Phase 12**: Privacy-first analytics and crash observability
 - **Phase 13**: Android release preparation

@@ -18,7 +18,10 @@ export type GameIconName =
   | 'sun'
   | 'moon'
   | 'volume-high'
-  | 'volume-mute';
+  | 'volume-mute'
+  | 'star'
+  | 'star-outline'
+  | 'lock';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -39,6 +42,9 @@ const ICON_MAP: Record<GameIconName, IoniconName> = {
   moon: 'moon-outline',
   'volume-high': 'volume-high-outline',
   'volume-mute': 'volume-mute-outline',
+  star: 'star',
+  'star-outline': 'star-outline',
+  lock: 'lock-closed-outline',
 };
 
 export interface GameIconProps {
