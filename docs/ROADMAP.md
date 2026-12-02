@@ -2,8 +2,8 @@
 
 - **Phase 0**: Repository audit and project bootstrap (Completed)
 - **Phase 1**: Design system and visual foundation (Completed)
-- **Phase 2**: Deterministic game engine (Next)
-- **Phase 3**: Level schema and validator
+- **Phase 2**: Deterministic game engine (Completed)
+- **Phase 3**: Level schema and validator (Next)
 - **Phase 4**: Puzzle renderer (Skia)
 - **Phase 5**: Touch and gesture interaction
 - **Phase 6**: Game feel and animations
