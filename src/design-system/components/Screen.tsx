@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { MAX_CONTENT_WIDTH } from '../tokens/spacing';
 
@@ -14,8 +15,8 @@ export interface ScreenProps {
 }
 
 /**
- * Cross-platform screen layout primitive with responsive max-width centering
- * and dedicated top/center/bottom regions for game and menu screens.
+ * Cross-platform screen layout primitive with safe-area inset handling,
+ * responsive max-width centering, and dedicated top/center/bottom regions.
  */
 export function Screen({
   header,
@@ -26,12 +27,20 @@ export function Screen({
   children,
 }: ScreenProps) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const topPadding = insets.top > 0 ? insets.top + theme.spacing.sm : theme.spacing.lg;
+  const bottomPadding = insets.bottom > 0 ? insets.bottom + theme.spacing.sm : theme.spacing.lg;
 
   const body = (
     <View
       style={[
         styles.body,
-        { paddingHorizontal: theme.spacing.md },
+        {
+          paddingHorizontal: theme.spacing.md,
+          paddingTop: header ? 0 : topPadding,
+          paddingBottom: footer ? 0 : bottomPadding,
+        },
         centered ? styles.bodyCentered : undefined,
         contentStyle,
       ]}
@@ -41,7 +50,16 @@ export function Screen({
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <View
+      style={[
+        styles.root,
+        {
+          backgroundColor: theme.colors.background,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <View style={[styles.frame, { maxWidth: MAX_CONTENT_WIDTH }]}>
         {header ? (
@@ -50,7 +68,7 @@ export function Screen({
               styles.header,
               {
                 paddingHorizontal: theme.spacing.md,
-                paddingTop: theme.spacing.lg,
+                paddingTop: topPadding,
                 paddingBottom: theme.spacing.sm,
               },
             ]}
@@ -78,7 +96,7 @@ export function Screen({
               {
                 paddingHorizontal: theme.spacing.md,
                 paddingTop: theme.spacing.sm,
-                paddingBottom: theme.spacing.lg,
+                paddingBottom: bottomPadding,
               },
             ]}
           >

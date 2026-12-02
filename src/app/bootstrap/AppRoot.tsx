@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { APP_IDENTITY } from '@/constants/appIdentity';
 import {
   Button,
@@ -147,9 +148,11 @@ function GameVisualPreview() {
  */
 export function AppRoot() {
   return (
-    <ThemeProvider initialPreference="light">
-      <GameVisualPreview />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider initialPreference="light">
+        <GameVisualPreview />
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
