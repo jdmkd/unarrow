@@ -21,6 +21,8 @@ Do **not** copy or include any competitor:
 
 ## Asset Inventory
 
-| Asset                                   | Source                                        | License | Notes                                                                                        |
-| --------------------------------------- | --------------------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `assets/*.png` (bootstrap placeholders) | `create-expo-app` (`blank-typescript@sdk-58`) | MIT     | Temporary Expo bootstrap icons; to be replaced by original UNARROW branding in later phases. |
+| Asset                                                                  | Source                                                                  | License | Notes                                                                                        |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `assets/*.png` (bootstrap placeholders)                                | `create-expo-app` (`blank-typescript@sdk-58`)                           | MIT     | Temporary Expo bootstrap icons; to be replaced by original UNARROW branding in later phases. |
+| `assets/audio/*.wav` (`tap`, `validMove`, `invalidMove`, `completion`) | Original procedural synthesis (`scripts/build/generateAudioAssets.mjs`) | MIT     | Original synthesized PCM sound effects created for UNARROW.                                  |
+| `assets/audio/*.wav` (`tap`, `validMove`, `invalidMove`, `completion`) | Original procedural synthesis (`scripts/build/generateAudioAssets.mjs`) | MIT     | Original synthesized PCM sound effects created for UNARROW.                                  |

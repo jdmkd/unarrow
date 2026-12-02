@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { FeedbackProvider, useFeedback } from '@/audio';
 import {
   Button,
   GameText,
@@ -34,6 +35,7 @@ const VALIDATED_LEVELS = loadValidatedLevels();
 
 function PlayableBoardPreview() {
   const { theme, setPreference } = useTheme();
+  const { audioMuted, setAudioMuted, playSound, handleEngineEvents } = useFeedback();
   const nextMode = theme.mode === 'light' ? 'dark' : 'light';
 
   const levels = VALIDATED_LEVELS;
@@ -41,7 +43,13 @@ function PlayableBoardPreview() {
   const currentLevel = levels[levelIndex]!;
 
   const { session, tapArrow, requestHint, restart, loadLevel } = useGameSession(currentLevel);
-  const { gameState, isLocked, rejectedArrowId, hintArrowId } = session;
+  const { gameState, isLocked, rejectedArrowId, hintArrowId, lastEvents } = session;
+
+  useEffect(() => {
+    if (lastEvents.length > 0) {
+      handleEngineEvents(lastEvents);
+    }
+  }, [lastEvents, handleEngineEvents]);
 
   const isWon = gameState.status === 'won';
   const isStuck = gameState.status === 'stuck';
@@ -52,6 +60,7 @@ function PlayableBoardPreview() {
   const handleSelectLevel = (nextIndex: number) => {
     const target = levels[nextIndex];
     if (!target) return;
+    playSound('button');
     setLevelIndex(nextIndex);
     loadLevel(target);
   };
@@ -83,9 +92,17 @@ function PlayableBoardPreview() {
 
           <View style={[styles.headerActions, { gap: theme.spacing.xs }]}>
             <IconButton
+              icon={audioMuted ? 'volume-mute' : 'volume-high'}
+              accessibilityLabel={audioMuted ? 'Unmute sound' : 'Mute sound'}
+              onPress={() => setAudioMuted(!audioMuted)}
+            />
+            <IconButton
               icon={theme.mode === 'light' ? 'moon' : 'sun'}
               accessibilityLabel={`Switch to ${nextMode} theme`}
-              onPress={() => setPreference(nextMode)}
+              onPress={() => {
+                playSound('button');
+                setPreference(nextMode);
+              }}
             />
           </View>
         </View>
@@ -99,7 +116,14 @@ function PlayableBoardPreview() {
               variant="primary"
               size="lg"
               fullWidth
-              onPress={() => (hasNext ? handleSelectLevel(levelIndex + 1) : restart())}
+              onPress={() => {
+                if (hasNext) {
+                  handleSelectLevel(levelIndex + 1);
+                } else {
+                  playSound('button');
+                  restart();
+                }
+              }}
             />
           ) : null}
 
@@ -116,7 +140,10 @@ function PlayableBoardPreview() {
                 icon="restart"
                 variant="secondary"
                 fullWidth
-                onPress={restart}
+                onPress={() => {
+                  playSound('button');
+                  restart();
+                }}
               />
             </View>
             <IconButton
@@ -158,7 +185,7 @@ function PlayableBoardPreview() {
           <PuzzleBoard
             levelId={currentLevel.id}
             state={gameState}
-            lastEvents={session.lastEvents}
+            lastEvents={lastEvents}
             isWon={isWon}
             highlightedArrowId={hintArrowId}
             rejectedArrowId={rejectedArrowId}
@@ -178,7 +205,9 @@ export function AppRoot() {
   return (
     <SafeAreaProvider>
       <ThemeProvider initialPreference="light">
-        <PlayableBoardPreview />
+        <FeedbackProvider>
+          <PlayableBoardPreview />
+        </FeedbackProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
