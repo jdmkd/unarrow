@@ -16,7 +16,7 @@ export interface IconButtonProps {
 }
 
 /**
- * Square icon-only action button enforcing a 48dp minimum touch target.
+ * Square tactile icon-only action button enforcing a 48dp minimum touch target.
  */
 export function IconButton({
   icon,
@@ -37,14 +37,16 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          width: effectiveSize,
-          height: effectiveSize,
-          borderRadius: theme.radii.sm,
-          backgroundColor:
-            variant === 'surface'
+      style={({ pressed }) => {
+        const isDepressed = pressed && !disabled;
+        const isSurface = variant === 'surface';
+        return [
+          styles.base,
+          {
+            width: effectiveSize,
+            height: effectiveSize,
+            borderRadius: theme.radii.sm,
+            backgroundColor: isSurface
               ? pressed
                 ? theme.colors.surfaceBoard
                 : theme.colors.surfaceCard
@@ -53,13 +55,15 @@ export function IconButton({
                 : pressed
                   ? theme.colors.accentSubtle
                   : 'transparent',
-          borderWidth: variant === 'surface' ? 1 : 0,
-          borderColor: theme.colors.borderSubtle,
-          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
-          transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
-        },
-        style,
-      ]}
+            borderWidth: isSurface ? 1 : 0,
+            borderBottomWidth: isSurface ? (isDepressed ? 1 : 2) : 0,
+            borderColor: theme.colors.borderStrong,
+            opacity: disabled ? 0.45 : 1,
+            transform: [{ translateY: isSurface && isDepressed ? 1 : 0 }],
+          },
+          style,
+        ];
+      }}
     >
       <GameIcon name={icon} size={20} color={theme.colors.textPrimary} />
     </Pressable>

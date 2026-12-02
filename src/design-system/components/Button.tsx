@@ -20,8 +20,7 @@ export interface ButtonProps {
 }
 
 /**
- * Primary interactive button primitive with guaranteed minimum touch target
- * and crisp pressed/disabled states.
+ * Tactile game button with physical press-depth lip and guaranteed 48dp+ touch target.
  */
 export function Button({
   label,
@@ -38,7 +37,7 @@ export function Button({
 
   const heightMap: Record<ButtonSize, number> = {
     sm: MIN_TOUCH_TARGET,
-    md: 52,
+    md: 50,
     lg: 56,
   };
 
@@ -53,26 +52,30 @@ export function Button({
       case 'primary':
         return {
           bg: pressed ? theme.colors.accentPrimaryPressed : theme.colors.accentPrimary,
-          border: 'transparent',
+          border: theme.colors.accentPrimaryLip,
           fg: theme.colors.textOnAccent,
+          hasLip: true,
         };
       case 'secondary':
         return {
           bg: pressed ? theme.colors.surfaceBoard : theme.colors.surfaceCard,
           border: theme.colors.borderStrong,
           fg: theme.colors.textPrimary,
+          hasLip: true,
         };
       case 'ghost':
         return {
           bg: pressed ? theme.colors.accentSubtle : 'transparent',
           border: 'transparent',
           fg: theme.colors.accentPrimary,
+          hasLip: false,
         };
       case 'danger':
         return {
           bg: pressed ? theme.colors.dangerPressed : theme.colors.danger,
-          border: 'transparent',
+          border: theme.colors.dangerLip,
           fg: theme.colors.textOnAccent,
+          hasLip: true,
         };
     }
   };
@@ -86,17 +89,19 @@ export function Button({
       accessibilityState={{ disabled }}
       style={({ pressed }) => {
         const colors = getColors(pressed);
+        const isDepressed = pressed && !disabled;
         return [
           styles.base,
           {
             minHeight: heightMap[size],
             paddingHorizontal: paddingHMap[size],
-            borderRadius: theme.radii.md,
+            borderRadius: theme.radii.sm,
             backgroundColor: colors.bg,
             borderColor: colors.border,
-            borderWidth: variant === 'secondary' ? 1 : 0,
-            opacity: disabled ? 0.45 : pressed ? 0.92 : 1,
-            transform: [{ scale: pressed && !disabled ? 0.98 : 1 }],
+            borderWidth: colors.hasLip ? 1 : 0,
+            borderBottomWidth: colors.hasLip ? (isDepressed ? 1 : 3) : 0,
+            opacity: disabled ? 0.45 : 1,
+            transform: [{ translateY: colors.hasLip && isDepressed ? 2 : 0 }],
             width: fullWidth ? '100%' : undefined,
           },
           style,

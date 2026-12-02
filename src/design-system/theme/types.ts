@@ -18,11 +18,13 @@ export interface ThemeColors {
   textOnAccent: string;
   accentPrimary: string;
   accentPrimaryPressed: string;
+  accentPrimaryLip: string;
   accentSubtle: string;
   success: string;
   warning: string;
   danger: string;
   dangerPressed: string;
+  dangerLip: string;
   starActive: string;
   starInactive: string;
 }

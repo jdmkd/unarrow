@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 import { APP_IDENTITY } from '@/constants/appIdentity';
 import {
   Button,
-  Divider,
   GameIcon,
   GameText,
   IconButton,
@@ -10,113 +9,132 @@ import {
   Surface,
   ThemeProvider,
   useTheme,
+  type GameIconName,
 } from '@/design-system';
 
-function DesignSystemShowcase() {
+type PreviewTile = {
+  icon: GameIconName | null;
+  accent?: boolean;
+};
+
+const PREVIEW_GRID: PreviewTile[] = [
+  { icon: 'arrow-right' },
+  { icon: 'arrow-down' },
+  { icon: null },
+  { icon: null },
+  { icon: 'arrow-right', accent: true },
+  { icon: 'arrow-up' },
+  { icon: 'arrow-up' },
+  { icon: 'arrow-left' },
+  { icon: null },
+];
+
+function GameVisualPreview() {
   const { theme, setPreference } = useTheme();
-  const nextMode = theme.mode === 'dark' ? 'light' : 'dark';
+  const nextMode = theme.mode === 'light' ? 'dark' : 'light';
 
   return (
     <Screen
-      scrollable
+      centered
       header={
         <View style={styles.headerRow}>
-          <IconButton icon="back" accessibilityLabel="Back" onPress={() => undefined} />
-          <View style={styles.headerCenter}>
-            <GameText variant="caption" tone="muted">
-              PHASE 1 • DESIGN SYSTEM
-            </GameText>
-            <GameText variant="title">{APP_IDENTITY.brandName}</GameText>
+          <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
+            <View style={styles.pillInner}>
+              <GameText variant="caption" tone="secondary">
+                CHAPTER 01
+              </GameText>
+              <GameText variant="mono" tone="muted">
+                •
+              </GameText>
+              <GameText variant="mono" tone="primary">
+                01
+              </GameText>
+            </View>
+          </Surface>
+          <View style={[styles.headerActions, { gap: theme.spacing.xs }]}>
+            <IconButton
+              icon={theme.mode === 'light' ? 'moon' : 'sun'}
+              accessibilityLabel={`Switch to ${nextMode} theme`}
+              onPress={() => setPreference(nextMode)}
+            />
+            <IconButton icon="settings" accessibilityLabel="Settings" onPress={() => undefined} />
           </View>
-          <IconButton
-            icon="settings"
-            accessibilityLabel={`Switch to ${nextMode} theme`}
-            onPress={() => setPreference(nextMode)}
-          />
         </View>
       }
       footer={
-        <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
-          <IconButton
-            icon="hint"
-            accessibilityLabel="Hint"
-            variant="subtle"
+        <View style={[styles.footerStack, { gap: theme.spacing.sm }]}>
+          <Button
+            label="Play"
+            icon="play"
+            variant="primary"
+            size="lg"
+            fullWidth
             onPress={() => undefined}
           />
-          <View style={styles.footerMain}>
-            <Button
-              label={`Theme: ${theme.mode.toUpperCase()}`}
-              variant="secondary"
-              fullWidth
-              onPress={() => setPreference(nextMode)}
-            />
+          <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
+            <View style={styles.footerSecondary}>
+              <Button label="Levels" variant="secondary" fullWidth onPress={() => undefined} />
+            </View>
+            <IconButton icon="hint" accessibilityLabel="Hint" onPress={() => undefined} />
+            <IconButton icon="restart" accessibilityLabel="Restart" onPress={() => undefined} />
           </View>
-          <IconButton
-            icon="restart"
-            accessibilityLabel="Restart"
-            variant="subtle"
-            onPress={() => undefined}
-          />
         </View>
       }
     >
-      <View style={[styles.stack, { gap: theme.spacing.md }]}>
-        <Surface variant="board" padding="lg" radius="lg">
+      <View style={styles.centerContent}>
+        <View style={styles.titleBlock}>
           <GameText variant="display" align="center">
             {APP_IDENTITY.brandName}
           </GameText>
-          <GameText variant="caption" tone="muted" align="center" style={{ marginTop: 4 }}>
-            {APP_IDENTITY.subtitle}
+          <GameText
+            variant="caption"
+            tone="muted"
+            align="center"
+            style={[styles.subtitle, { marginTop: theme.spacing.xxs }]}
+          >
+            {APP_IDENTITY.subtitle.toUpperCase()}
           </GameText>
-          <View style={[styles.arrowRow, { marginTop: theme.spacing.lg, gap: theme.spacing.md }]}>
-            <Surface variant="card" padding="sm" radius="sm">
-              <GameIcon name="arrow-up" size={24} color={theme.colors.accentPrimary} />
-            </Surface>
-            <Surface variant="card" padding="sm" radius="sm">
-              <GameIcon name="arrow-right" size={24} color={theme.colors.success} />
-            </Surface>
-            <Surface variant="card" padding="sm" radius="sm">
-              <GameIcon name="arrow-down" size={24} color={theme.colors.warning} />
-            </Surface>
-            <Surface variant="card" padding="sm" radius="sm">
-              <GameIcon name="arrow-left" size={24} color={theme.colors.danger} />
-            </Surface>
-          </View>
-        </Surface>
+        </View>
 
-        <Surface variant="card" padding="md" radius="md">
-          <GameText variant="title">Typography & Metrics</GameText>
-          <Divider style={{ marginVertical: theme.spacing.sm }} />
-          <View style={{ gap: theme.spacing.xs }}>
-            <GameText variant="h2">Calm Visual Hierarchy</GameText>
-            <GameText variant="body" tone="secondary">
-              Board-first layout with 48dp touch targets and crisp contrast.
-            </GameText>
-            <View style={styles.metaRow}>
-              <GameText variant="caption" tone="muted">
-                MOVES
-              </GameText>
-              <GameText variant="mono" tone="accent">
-                00 / 12
-              </GameText>
-            </View>
-          </View>
-        </Surface>
-
-        <Surface variant="elevated" padding="md" radius="md">
-          <GameText variant="title" style={{ marginBottom: theme.spacing.sm }}>
-            Buttons & Icons
-          </GameText>
-          <View style={{ gap: theme.spacing.sm }}>
-            <Button label="Play Level" icon="play" variant="primary" onPress={() => undefined} />
-            <Button label="Pause Game" icon="pause" variant="secondary" onPress={() => undefined} />
-            <Button
-              label="Reset Progress"
-              icon="close"
-              variant="danger"
-              onPress={() => undefined}
-            />
-            <Button label="Skip Tutorial" variant="ghost" onPress={() => undefined} />
+        <Surface
+          variant="board"
+          padding="md"
+          radius="lg"
+          style={[styles.boardTray, { marginTop: theme.spacing.xl }]}
+        >
+          <View style={[styles.grid, { gap: theme.spacing.xs }]}>
+            {PREVIEW_GRID.map((tile, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.tile,
+                  {
+                    borderRadius: theme.radii.sm,
+                    backgroundColor: tile.accent
+                      ? theme.colors.accentPrimary
+                      : tile.icon
+                        ? theme.colors.surfaceCard
+                        : 'transparent',
+                    borderColor: tile.accent
+                      ? theme.colors.accentPrimaryLip
+                      : tile.icon
+                        ? theme.colors.borderStrong
+                        : theme.colors.borderSubtle,
+                    borderWidth: tile.icon ? 1 : 1,
+                    borderBottomWidth: tile.icon ? 3 : 1,
+                    borderStyle: tile.icon ? 'solid' : 'dashed',
+                  },
+                ]}
+              >
+                {tile.icon ? (
+                  <GameIcon
+                    name={tile.icon}
+                    size={24}
+                    color={tile.accent ? theme.colors.textOnAccent : theme.colors.textPrimary}
+                  />
+                ) : null}
+              </View>
+            ))}
           </View>
         </Surface>
       </View>
@@ -129,8 +147,8 @@ function DesignSystemShowcase() {
  */
 export function AppRoot() {
   return (
-    <ThemeProvider initialPreference="dark">
-      <DesignSystemShowcase />
+    <ThemeProvider initialPreference="light">
+      <GameVisualPreview />
     </ThemeProvider>
   );
 }
@@ -141,27 +159,50 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  headerCenter: {
+  headerActions: {
+    flexDirection: 'row',
     alignItems: 'center',
+  },
+  pillInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    gap: 6,
+  },
+  centerContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleBlock: {
+    alignItems: 'center',
+  },
+  subtitle: {
+    letterSpacing: 3,
+  },
+  boardTray: {
+    width: 248,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: 212,
+  },
+  tile: {
+    width: 65,
+    height: 65,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerStack: {
+    width: '100%',
   },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  footerMain: {
+  footerSecondary: {
     flex: 1,
-  },
-  stack: {
-    paddingVertical: 8,
-  },
-  arrowRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
   },
 });
