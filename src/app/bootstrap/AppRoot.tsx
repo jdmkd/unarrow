@@ -64,6 +64,9 @@ function AppShell() {
           moveCount={route.moveCount}
           score={route.score}
           xpEarned={route.xpEarned}
+          isFirstClear={route.isFirstClear}
+          onBack={goBack}
+          onOpenSettings={() => navigate({ name: 'settings' })}
           onNextLevel={(nextLevelId) => replace({ name: 'level', levelId: nextLevelId })}
           onReplay={() => replace({ name: 'level', levelId: route.levelId })}
           onOpenLevels={() => resetTo({ name: 'worlds' })}

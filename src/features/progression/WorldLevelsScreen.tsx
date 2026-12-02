@@ -1,6 +1,14 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useFeedback } from '@/audio';
-import { GameIcon, GameText, IconButton, Screen, Surface, useTheme } from '@/design-system';
+import {
+  GameIcon,
+  GameText,
+  IconButton,
+  Screen,
+  StarIcon,
+  Surface,
+  useTheme,
+} from '@/design-system';
 import { getContinueLevelId, ORDERED_LEVEL_IDS, WORLDS } from '@/game/levels';
 import { isLevelUnlocked, useProgression } from '@/game/progression';
 import { MIN_TOUCH_TARGET } from '@/design-system/tokens/spacing';
@@ -56,7 +64,7 @@ export function WorldLevelsScreen({ onBack, onSelectLevel }: WorldLevelsScreenPr
                 </View>
                 <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
                   <View style={styles.starBadge}>
-                    <GameIcon name="star" size={14} color={theme.colors.starActive} />
+                    <StarIcon filled size={15} />
                     <GameText variant="mono" tone="primary">
                       {earnedStars}/{maxStars}
                     </GameText>
@@ -115,15 +123,10 @@ export function WorldLevelsScreen({ onBack, onSelectLevel }: WorldLevelsScreenPr
                       ) : (
                         <View style={styles.starsRow}>
                           {[1, 2, 3].map((s) => (
-                            <GameIcon
+                            <StarIcon
                               key={s}
-                              name={record && record.bestStars >= s ? 'star' : 'star-outline'}
-                              size={12}
-                              color={
-                                record && record.bestStars >= s
-                                  ? theme.colors.starActive
-                                  : theme.colors.starInactive
-                              }
+                              filled={Boolean(record && record.bestStars >= s)}
+                              size={15}
                             />
                           ))}
                         </View>

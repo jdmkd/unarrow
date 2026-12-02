@@ -1,7 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 import { useFeedback } from '@/audio';
 import { APP_IDENTITY } from '@/constants/appIdentity';
-import { Button, GameIcon, GameText, IconButton, Screen, Surface, useTheme } from '@/design-system';
+import {
+  Button,
+  GameIcon,
+  GameText,
+  IconButton,
+  Screen,
+  StarIcon,
+  Surface,
+  useTheme,
+} from '@/design-system';
 import { ALL_LEVELS, getContinueLevelId } from '@/game/levels';
 import { useProgression } from '@/game/progression';
 
@@ -29,7 +38,7 @@ export function HomeScreen({ onContinue, onOpenWorlds, onOpenSettings }: HomeScr
         <View style={styles.headerRow}>
           <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
             <View style={styles.pillInner}>
-              <GameIcon name="star" size={14} color={theme.colors.starActive} />
+              <StarIcon filled size={16} />
               <GameText variant="mono" tone="primary">
                 {totalStars}/{maxStars}
               </GameText>

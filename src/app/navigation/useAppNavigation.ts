@@ -12,6 +12,7 @@ export type AppRoute =
       readonly moveCount: number;
       readonly score: number;
       readonly xpEarned: number;
+      readonly isFirstClear: boolean;
     }
   | { readonly name: 'settings' };
 

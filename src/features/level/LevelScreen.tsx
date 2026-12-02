@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFeedback } from '@/audio';
-import { Button, GameText, IconButton, Screen, Surface, useTheme } from '@/design-system';
-import type { LevelDefinition } from '@/game/core';
+import { Button, GameText, IconButton, Screen, StarIcon, Surface, useTheme } from '@/design-system';
+import { calculateScore, type LevelDefinition } from '@/game/core';
 import { getNextLevel, getWorldForLevel } from '@/game/levels';
 import { calculateLevelXp, useProgression } from '@/game/progression';
 import { PuzzleBoard } from '@/game/rendering';
@@ -18,6 +18,7 @@ export interface LevelScreenProps {
     readonly moveCount: number;
     readonly score: number;
     readonly xpEarned: number;
+    readonly isFirstClear: boolean;
   }) => void;
 }
 
@@ -31,10 +32,46 @@ export function LevelScreen({ level, onBack, onOpenSettings, onComplete }: Level
 
   const world = getWorldForLevel(level.id);
   const levelNum = world ? world.levels.findIndex((l) => l.id === level.id) + 1 : 1;
+
   const completedHandledRef = useRef<string | null>(null);
+  const completeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestRef = useRef({
+    onComplete,
+    completeLevel,
+    hintsUsed: gameState.hintsUsed,
+    alreadyCompleted: Boolean(save.levelProgress[level.id]?.completed),
+    previousBestStars: save.levelProgress[level.id]?.completed
+      ? save.levelProgress[level.id]!.bestStars
+      : 0,
+  });
+
+  useEffect(() => {
+    latestRef.current = {
+      onComplete,
+      completeLevel,
+      hintsUsed: gameState.hintsUsed,
+      alreadyCompleted: Boolean(save.levelProgress[level.id]?.completed),
+      previousBestStars: save.levelProgress[level.id]?.completed
+        ? save.levelProgress[level.id]!.bestStars
+        : 0,
+    };
+  });
+
+  useEffect(() => {
+    return () => {
+      if (completeTimerRef.current) {
+        clearTimeout(completeTimerRef.current);
+        completeTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     completedHandledRef.current = null;
+    if (completeTimerRef.current) {
+      clearTimeout(completeTimerRef.current);
+      completeTimerRef.current = null;
+    }
     loadLevel(level);
   }, [level, loadLevel]);
 
@@ -50,110 +87,123 @@ export function LevelScreen({ level, onBack, onOpenSettings, onComplete }: Level
     ) {
       completedHandledRef.current = level.id;
       const stars = solvedEvent.stars as 1 | 2 | 3;
-      const isFirstClear = !save.levelProgress[level.id]?.completed;
-      const xpEarned = calculateLevelXp(stars, isFirstClear);
+      const isFirstClear = !latestRef.current.alreadyCompleted;
+      const xpEarned = calculateLevelXp(stars, isFirstClear, latestRef.current.previousBestStars);
       const nextLevel = getNextLevel(level.id);
 
-      completeLevel({
+      latestRef.current.completeLevel({
         levelId: level.id,
         stars,
         moveCount: solvedEvent.moveCount,
         score: solvedEvent.score,
-        hintsUsed: gameState.hintsUsed,
+        hintsUsed: latestRef.current.hintsUsed,
         nextLevelId: nextLevel?.id,
       });
 
-      const timer = setTimeout(() => {
-        onComplete({
+      completeTimerRef.current = setTimeout(() => {
+        completeTimerRef.current = null;
+        latestRef.current.onComplete({
           levelId: level.id,
           stars,
           moveCount: solvedEvent.moveCount,
           score: solvedEvent.score,
           xpEarned,
+          isFirstClear,
         });
       }, 420);
-
-      return () => clearTimeout(timer);
     }
-
-    return undefined;
-  }, [
-    lastEvents,
-    handleEngineEvents,
-    level.id,
-    save.levelProgress,
-    completeLevel,
-    gameState.hintsUsed,
-    onComplete,
-  ]);
+  }, [lastEvents, handleEngineEvents, level.id]);
 
   const isWon = gameState.status === 'won';
   const isStuck = gameState.status === 'stuck';
+  const livePace = calculateScore(gameState);
 
   return (
     <Screen
       centered
       header={
-        <View style={styles.headerRow}>
-          <IconButton
-            icon="back"
-            accessibilityLabel="Back"
-            onPress={() => {
-              playSound('button');
-              onBack();
-            }}
-          />
+        <View style={[styles.headerStack, { gap: theme.spacing.sm }]}>
+          <View style={styles.headerRow}>
+            <IconButton
+              icon="back"
+              accessibilityLabel="Back"
+              onPress={() => {
+                playSound('button');
+                onBack();
+              }}
+            />
 
-          <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
-            <View style={styles.pillInner}>
-              <GameText variant="caption" tone="secondary">
-                CH {String(world?.number ?? 1).padStart(2, '0')}
-              </GameText>
-              <GameText variant="mono" tone="muted">
-                •
+            <Surface variant="pill" padding="xs" radius="pill" bordered={false}>
+              <View style={styles.pillInner}>
+                <GameText variant="caption" tone="secondary">
+                  CH {String(world?.number ?? 1).padStart(2, '0')}
+                </GameText>
+                <GameText variant="mono" tone="muted">
+                  •
+                </GameText>
+                <GameText variant="mono" tone="primary">
+                  {String(levelNum).padStart(2, '0')}
+                </GameText>
+              </View>
+            </Surface>
+
+            <IconButton
+              icon="settings"
+              accessibilityLabel="Settings"
+              onPress={() => {
+                playSound('button');
+                onOpenSettings();
+              }}
+            />
+          </View>
+
+          <Surface variant="card" padding="sm" radius="md" style={styles.hudBar}>
+            <View style={styles.hudCell}>
+              <GameText variant="caption" tone="muted">
+                MOVES
               </GameText>
               <GameText variant="mono" tone="primary">
-                {String(levelNum).padStart(2, '0')}
+                {String(gameState.moveCount).padStart(2, '0')} /{' '}
+                {String(gameState.parMoves).padStart(2, '0')}
+              </GameText>
+            </View>
+
+            <View style={styles.hudStars}>
+              {[1, 2, 3].map((s) => (
+                <StarIcon key={s} filled={livePace.stars >= s} size={18} />
+              ))}
+            </View>
+
+            <View style={[styles.hudCell, styles.hudRight]}>
+              <GameText variant="caption" tone="muted">
+                SCORE
+              </GameText>
+              <GameText variant="mono" tone="accent">
+                {livePace.score}
               </GameText>
             </View>
           </Surface>
-
-          <IconButton
-            icon="settings"
-            accessibilityLabel="Settings"
-            onPress={() => {
-              playSound('button');
-              onOpenSettings();
-            }}
-          />
         </View>
       }
       footer={
         <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
-          <View style={styles.movesBox}>
-            <GameText variant="caption" tone="muted">
-              MOVES
-            </GameText>
-            <GameText variant="mono" tone="primary">
-              {String(gameState.moveCount).padStart(2, '0')} /{' '}
-              {String(gameState.parMoves).padStart(2, '0')}
-            </GameText>
+          <View style={styles.footerSecondary}>
+            <Button
+              label="Restart"
+              icon="restart"
+              variant="secondary"
+              fullWidth
+              onPress={() => {
+                playSound('button');
+                restart();
+              }}
+            />
           </View>
-
           <IconButton
             icon="hint"
             accessibilityLabel="Hint"
             disabled={isWon || isStuck}
             onPress={requestHint}
-          />
-          <Button
-            label="Restart"
-            icon="restart"
-            variant="secondary"
-            onPress={() => {
-              playSound('button');
-              restart();
-            }}
           />
         </View>
       }
@@ -189,6 +239,9 @@ export function LevelScreen({ level, onBack, onOpenSettings, onComplete }: Level
 }
 
 const styles = StyleSheet.create({
+  headerStack: {
+    width: '100%',
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -209,12 +262,31 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
+  footerStack: {
+    width: '100%',
+  },
+  hudBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 3,
+  },
+  hudCell: {
+    gap: 2,
+  },
+  hudRight: {
+    alignItems: 'flex-end',
+  },
+  hudStars: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  movesBox: {
+  footerSecondary: {
     flex: 1,
-    gap: 2,
   },
 });

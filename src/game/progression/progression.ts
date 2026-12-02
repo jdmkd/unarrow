@@ -18,13 +18,20 @@ export interface PlayerLevelInfo {
   readonly progressRatio: number;
 }
 
-const XP_PER_LEVEL = 250;
+const XP_PER_LEVEL = 400;
 
 /**
  * Computes deterministic XP earned for completing a level.
+ * Awards 100 XP on first clear plus 50 XP per *new* star earned above `previousBestStars`,
+ * preventing infinite XP/rank farming by replaying already-mastered levels.
  */
-export function calculateLevelXp(stars: 1 | 2 | 3, isFirstClear: boolean): number {
-  return stars * 50 + (isFirstClear ? 100 : 15);
+export function calculateLevelXp(
+  stars: 1 | 2 | 3,
+  isFirstClear: boolean,
+  previousBestStars = 0,
+): number {
+  const newStars = Math.max(0, stars - previousBestStars);
+  return (isFirstClear ? 100 : 0) + newStars * 50;
 }
 
 /**
@@ -86,7 +93,8 @@ export function isLevelUnlocked(
 export function recordLevelCompletion(save: SaveDataV1, input: LevelCompletionInput): SaveDataV1 {
   const existing = save.levelProgress[input.levelId];
   const isFirstClear = !existing?.completed;
-  const xpEarned = calculateLevelXp(input.stars, isFirstClear);
+  const previousBestStars = existing?.completed ? existing.bestStars : 0;
+  const xpEarned = calculateLevelXp(input.stars, isFirstClear, previousBestStars);
 
   const nextRecord: LevelProgressRecord = {
     levelId: input.levelId,

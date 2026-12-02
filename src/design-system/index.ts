@@ -5,6 +5,7 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from './comp
 export { Screen, type ScreenProps } from './components/Screen';
 export { Surface, type SurfaceProps, type SurfaceVariant } from './components/Surface';
 export { GameIcon, type GameIconName, type GameIconProps } from './icons/GameIcon';
+export { StarIcon, type StarIconProps } from './icons/StarIcon';
 export { ThemeProvider, useTheme, type ThemePreference } from './theme/ThemeProvider';
 export { darkTheme, lightTheme, THEMES } from './theme/themes';
 export type { ColorSchemeMode, Theme, ThemeColors } from './theme/types';

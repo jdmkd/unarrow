@@ -101,7 +101,7 @@ describe('progression, stars, XP, and unlocks', () => {
     expect(isLevelUnlocked(save, 'w1-l01', ordered)).toBe(true);
     expect(isLevelUnlocked(save, 'w1-l02', ordered)).toBe(false);
 
-    // First clear with 3 stars -> +250 XP -> Rank 2
+    // First clear with 3 stars -> +250 XP (250/400 toward Rank 2)
     save = recordLevelCompletion(save, {
       levelId: 'w1-l01',
       stars: 3,
@@ -114,10 +114,17 @@ describe('progression, stars, XP, and unlocks', () => {
     expect(getTotalStars(save)).toBe(3);
     expect(save.stats.totalLevelsCleared).toBe(1);
     expect(save.stats.xp).toBe(250);
-    expect(calculatePlayerLevel(save.stats.xp).level).toBe(2);
+    expect(calculatePlayerLevel(save.stats.xp)).toEqual({
+      level: 1,
+      currentLevelXp: 250,
+      nextLevelXp: 400,
+      progressRatio: 250 / 400,
+    });
+    expect(calculatePlayerLevel(400).level).toBe(2);
     expect(isLevelUnlocked(save, 'w1-l02', ordered)).toBe(true);
 
-    // Replay w1-l01 with 1 star -> bestStars remains 3, totalLevelsCleared stays 1
+    // Replay w1-l01 with 1 star -> bestStars remains 3, totalLevelsCleared stays 1, XP does not inflate
+    const xpAfterFirstClear = save.stats.xp;
     save = recordLevelCompletion(save, {
       levelId: 'w1-l01',
       stars: 1,
@@ -129,6 +136,25 @@ describe('progression, stars, XP, and unlocks', () => {
     expect(save.levelProgress['w1-l01']?.bestMoves).toBe(2);
     expect(save.levelProgress['w1-l01']?.completions).toBe(2);
     expect(save.stats.totalLevelsCleared).toBe(1);
+    expect(save.stats.xp).toBe(xpAfterFirstClear);
+
+    // Improving w1-l02 from 1 star -> 3 stars awards +100 XP delta (2 * 50)
+    save = recordLevelCompletion(save, {
+      levelId: 'w1-l02',
+      stars: 1,
+      moveCount: 5,
+      score: 800,
+      hintsUsed: 0,
+    });
+    expect(save.stats.xp).toBe(xpAfterFirstClear + 150);
+    save = recordLevelCompletion(save, {
+      levelId: 'w1-l02',
+      stars: 3,
+      moveCount: 3,
+      score: 1000,
+      hintsUsed: 0,
+    });
+    expect(save.stats.xp).toBe(xpAfterFirstClear + 250);
 
     // Update settings immutably
     const withSettings = updatePersistedSettings(save, {
