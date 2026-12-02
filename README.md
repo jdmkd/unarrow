@@ -25,23 +25,79 @@
 npm install
 ```
 
-### Running the App
+### Running & Testing the App
+
+#### Quick Commands
 
 ```bash
-npm start          # Start Expo dev server
-npm run android    # Launch on Android
-npm run ios        # Launch on iOS (macOS)
-npm run web        # Launch on Web
+npm start          # Start Expo dev server (QR code for Expo Go + shortcuts for web/Android/iOS)
+npm run web        # Launch on desktop web via Metro (npx expo start --web)
+npm run android    # Launch on Android emulator or USB-connected device (npx expo start --android)
+npm run ios        # Launch on iOS simulator (macOS only)
 ```
 
-### Verification Commands
+#### 1. Desktop Web Browser
 
 ```bash
-npm run typecheck      # TypeScript strict typecheck
-npm run lint           # ESLint check
-npm run format:check   # Prettier check
-npm test               # Run unit tests
-npm run validate       # Run all checks sequentially
+npm run web
+# or
+npx expo start --web
+```
+
+Expo uses the Metro web bundler (`react-native-web`, `react-dom`, `@expo/metro-runtime`) so the web app shares a single TypeScript codebase with Android.
+
+#### 2. Physical Android Device (Expo Go)
+
+1. Install **Expo Go** on your Android phone from the Google Play Store (compatible with Expo SDK 58).
+2. Connect your computer and Android phone to the **same Wi-Fi / LAN network**.
+3. Start the dev server:
+   ```bash
+   npm start
+   ```
+4. Open **Expo Go** on your Android phone and scan the QR code shown in the terminal.
+
+**Troubleshooting LAN Connectivity (Tunnel Mode):**
+
+If your phone cannot reach your computer over LAN (e.g., corporate Wi-Fi, client isolation, or Windows firewall), start Expo in tunnel mode:
+
+```bash
+npx expo start --tunnel
+```
+
+Note: Tunnel mode may prompt to install `@expo/ngrok` if not already available, and is slower than direct LAN.
+
+#### 3. Android Emulator / USB-Connected Device
+
+If Android Studio / `adb` is configured with a running emulator or a phone connected via USB (with USB debugging enabled):
+
+```bash
+npm run android
+# or
+npx expo start --android
+```
+
+#### 4. iOS (Simulator or Physical iPhone)
+
+- **macOS (iOS Simulator)**: Run `npm run ios`.
+- **Windows / Linux / macOS (Physical iPhone)**: Run `npm start` and scan the QR code with the **Expo Go** iOS app (over the same Wi-Fi/LAN or `--tunnel`).
+
+#### Expo Go Limitations & When a Development Build Is Needed
+
+Expo Go is intended for early UI/gameplay iteration when all dependencies are included in the Expo Go runtime. A **custom Expo Development Build** (`npx expo run:android` or EAS Build) is required when:
+
+- Adding custom native modules not bundled in Expo Go (for example, `react-native-mmkv` or custom native plugins/code).
+- Testing native Android configurations, custom splash/icon behavior, or Play Store release AABs.
+- Validating production performance and native integrations before release.
+
+### Automated Tests & Code Quality Checks
+
+```bash
+npm test                 # Run Vitest unit tests
+npm run typecheck        # Strict TypeScript check (tsc --noEmit)
+npm run lint             # ESLint check
+npm run format:check     # Prettier formatting check
+npm run validate         # Run typecheck, lint, format:check, and tests
+npx expo install --check # Verify Expo SDK dependency compatibility
 ```
 
 ## Architecture Overview
