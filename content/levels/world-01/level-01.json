@@ -1,0 +1,17 @@
+{
+  "id": "w1-l01",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 1,
+  "width": 3,
+  "height": 3,
+  "arrows": [
+    { "id": "a1", "row": 1, "col": 0, "direction": "right" },
+    { "id": "a2", "row": 1, "col": 2, "direction": "up" }
+  ],
+  "metadata": {
+    "title": "First Clearance",
+    "parMoves": 2,
+    "hint": "Clear the blocking arrow on the right first."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "w1-l04",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 3,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": "a1", "row": 2, "col": 1, "direction": "right", "length": 2 },
+    { "id": "a2", "row": 3, "col": 0, "direction": "up" },
+    { "id": "a3", "row": 3, "col": 2, "direction": "left" },
+    { "id": "a4", "row": 1, "col": 2, "direction": "down" }
+  ],
+  "metadata": {
+    "title": "Long Bridge",
+    "parMoves": 4
+  }
+}

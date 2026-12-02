@@ -1,0 +1,19 @@
+{
+  "id": "w1-l03",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 2,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": "a1", "row": 0, "col": 1, "direction": "left" },
+    { "id": "a2", "row": 1, "col": 1, "direction": "up" },
+    { "id": "a3", "row": 1, "col": 2, "direction": "left" },
+    { "id": "a4", "row": 1, "col": 3, "direction": "left" }
+  ],
+  "blockers": [{ "id": "w1", "row": 0, "col": 2, "kind": "wall" }],
+  "metadata": {
+    "title": "Stone Corner",
+    "parMoves": 4
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "w1-l02",
+  "version": 1,
+  "worldId": "world-01",
+  "difficulty": 1,
+  "width": 3,
+  "height": 3,
+  "arrows": [
+    { "id": "a1", "row": 0, "col": 0, "direction": "down" },
+    { "id": "a2", "row": 2, "col": 0, "direction": "right" },
+    { "id": "a3", "row": 2, "col": 2, "direction": "up" }
+  ],
+  "metadata": {
+    "title": "Corner Chain",
+    "parMoves": 3
+  }
+}
