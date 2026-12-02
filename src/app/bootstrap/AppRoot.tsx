@@ -156,7 +156,10 @@ function PlayableBoardPreview() {
 
         <View style={[styles.boardWrap, { marginTop: theme.spacing.lg }]}>
           <PuzzleBoard
+            levelId={currentLevel.id}
             state={gameState}
+            lastEvents={session.lastEvents}
+            isWon={isWon}
             highlightedArrowId={hintArrowId}
             rejectedArrowId={rejectedArrowId}
             disabled={isLocked || isWon}

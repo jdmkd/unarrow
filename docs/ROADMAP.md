@@ -6,8 +6,8 @@
 - **Phase 3**: Level schema and validator (Completed)
 - **Phase 4**: Puzzle renderer (Completed)
 - **Phase 5**: Touch and gesture interaction (Completed)
-- **Phase 6**: Game feel and animations (Next)
-- **Phase 7**: Audio and haptics
+- **Phase 6**: Game feel and animations (Completed)
+- **Phase 7**: Audio and haptics (Next)
 - **Phase 8**: Persistence and progression
 - **Phase 9**: Screens and navigation
 - **Phase 10**: MVP level pack (20–50 validated levels)
